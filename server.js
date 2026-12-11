@@ -13,8 +13,8 @@ const pool = require('./src/config/db');
 
 const PORT = process.env.PORT || 3000;
 
-const server = app.listen(PORT, () => {
-  console.log(`School ERP running at http://localhost:${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`School ERP running on port ${PORT}`);
 });
 
 async function shutdown() {

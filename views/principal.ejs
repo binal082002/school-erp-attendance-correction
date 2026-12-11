@@ -1,0 +1,161 @@
+<%- include('partials-header',{title:'Principal review queue'}) %>
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">SCHOOL ADMINISTRATION</div>
+    <h1>Correction review</h1>
+    <p class="muted">
+      Review teacher requests for your school and record a clear decision.
+    </p>
+  </div>
+  <span class="role-pill principal">Principal</span>
+</div>
+<section class="panel">
+  <div class="section-head">
+    <div>
+      <h2>Pending requests</h2>
+      <p class="muted">
+        Compare the submitted and proposed status before deciding.
+      </p>
+    </div>
+    <span class="count"><%= requests.length %> pending</span>
+  </div>
+  <% if (!requests.length) { %>
+  <div class="empty">
+    <div class="empty-icon">✓</div>
+    <strong>You're all caught up</strong>
+    <p>No pending correction requests for your school.</p>
+  </div>
+  <% } else { %>
+  <div class="request-list">
+    <% requests.forEach(r=>{ %>
+    <article class="request-card">
+      <div class="request-top">
+        <div>
+          <span class="request-id">REQUEST #<%= r.id %></span>
+          <h3><%= r.student_name %></h3>
+          <p class="muted">
+            <%= r.class_name %> · <%= r.attendance_date %> · Submitted by <%=
+            r.teacher_name %>
+          </p>
+        </div>
+        <span class="status pending">Pending</span>
+      </div>
+      <div class="comparison">
+        <div>
+          <small>Current status</small
+          ><span class="status <%= r.original_status %>"
+            ><%= r.original_status %></span
+          >
+        </div>
+        <span class="arrow">→</span>
+        <div>
+          <small>Proposed status</small
+          ><span class="status <%= r.proposed_status %>"
+            ><%= r.proposed_status %></span
+          >
+        </div>
+      </div>
+      <div class="reason">
+        <small>TEACHER'S REASON</small>
+        <p><%= r.reason %></p>
+      </div>
+      <form
+        method="post"
+        action="/principal/requests/<%= r.id %>/decision"
+        class="decision-form"
+      >
+        <label
+          >Decision note <span class="muted">(optional)</span
+          ><input
+            name="note"
+            maxlength="500"
+            placeholder="Add context for the audit record"
+        /></label>
+        <div class="decision-actions">
+          <button
+            class="btn approve"
+            name="outcome"
+            value="approved"
+            type="submit"
+            onclick="return confirm('Approve this correction? Attendance will be updated.')"
+          >
+            Approve correction
+          </button>
+          <button
+            class="btn reject"
+            name="outcome"
+            value="rejected"
+            type="submit"
+            onclick="return confirm('Reject this correction? Attendance will remain unchanged.')"
+          >
+            Reject request
+          </button>
+        </div>
+      </form>
+    </article>
+    <% }) %>
+  </div>
+  <% } %>
+</section>
+<section class="panel history-panel">
+  <div class="section-head">
+    <div>
+      <h2>Recent decisions</h2>
+      <p class="muted">A record of completed reviews in your school.</p>
+    </div>
+  </div>
+  <% if (!history.length) { %>
+  <p class="muted">No decisions recorded yet.</p>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Change</th>
+          <th>Outcome</th>
+          <th>Decided by</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% history.forEach(h=>{ %>
+        <tr>
+          <td><strong><%= h.student_name %></strong></td>
+          <td><%= h.original_status %> → <%= h.proposed_status %></td>
+          <td><span class="status <%= h.outcome %>"><%= h.outcome %></span></td>
+          <td><%= h.principal_name %></td>
+          <td><%= h.decided_at %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<script>
+  document.querySelectorAll(".decision-form").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const submittedButton = event.submitter;
+
+      if (!submittedButton) return;
+
+      const outcome = submittedButton.value;
+
+      // Preserve the selected decision before disabling the buttons.
+      const hiddenInput = document.createElement("input");
+      hiddenInput.type = "hidden";
+      hiddenInput.name = "outcome";
+      hiddenInput.value = outcome;
+      form.appendChild(hiddenInput);
+
+      form.querySelectorAll('button[type="submit"]').forEach((button) => {
+        button.disabled = true;
+      });
+
+      submittedButton.textContent =
+        outcome === "approved" ? "Approving..." : "Rejecting...";
+    });
+  });
+</script>
+<%- include('partials-footer') %>

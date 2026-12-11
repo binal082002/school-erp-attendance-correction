@@ -1,0 +1,64 @@
+<%- include('partials-header',{title:'Sign in'}) %>
+<section class="login-wrap">
+  <div class="login-intro">
+    <div class="eyebrow">SCHOOL OPERATIONS</div>
+    <h1>Attendance, made<br />accountable.</h1>
+    <p>
+      A shared workspace for teachers and school leaders to review attendance
+      corrections with a clear audit trail.
+    </p>
+    <div class="login-note">
+      <span class="dot"></span> Secure, school-scoped access
+    </div>
+  </div>
+  <div class="panel login-panel">
+    <div class="eyebrow">WELCOME BACK</div>
+    <h2>Sign in to Schooldesk</h2>
+    <p class="muted">Use one of the seeded accounts to explore the workflow.</p>
+    <% if (error) { %>
+    <div class="alert error" role="alert"><%= error %></div>
+    <% } %>
+    <form method="post" action="/login" class="stack">
+      <label
+        >Email address<input
+          name="email"
+          type="email"
+          autocomplete="username"
+          required
+          placeholder="you@school.edu"
+      /></label>
+      <label
+        >Password<input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          placeholder="Enter your password"
+      /></label>
+      <button class="btn primary full" type="submit">
+        Sign in <span aria-hidden="true">→</span>
+      </button>
+    </form>
+    <div class="demo-accounts">
+      <strong>Demo credentials</strong>
+      <p>Teacher: teacher.maple@example.com</p>
+      <p>Principal: principal.maple@example.com</p>
+      <small>Password: SchoolERP123!</small>
+    </div>
+  </div>
+</section>
+<script>
+  const loginForm = document.querySelector(".login-panel form");
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", () => {
+      const button = loginForm.querySelector('button[type="submit"]');
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Logging in...";
+      }
+    });
+  }
+</script>
+<%- include('partials-footer') %>

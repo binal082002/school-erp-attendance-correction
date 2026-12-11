@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= title || 'School ERP' %> · School ERP</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"> <span class="brand-mark">S</span> School<span>desk</span></a>
+  <% if (user) { %>
+    <div class="account"><span class="avatar"><%= user.name.split(' ').map(x=>x[0]).join('').slice(0,2) %></span>
+      <span><strong><%= user.name %></strong><small><%= user.role %> · <%= user.email %></small></span>
+      <form method="post" action="/logout"><button class="link-button" type="submit">Sign out</button></form>
+    </div>
+  <% } %>
+</header>
+<main class="shell">
+  <% if (flash) { %><div class="alert <%= flash.type %>" role="status"><%= flash.message %></div><% } %>

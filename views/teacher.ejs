@@ -1,0 +1,193 @@
+<%- include('partials-header',{title:'Teacher workspace'}) %>
+
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">TEACHER WORKSPACE</div>
+    <h1>Attendance records</h1>
+    <p class="muted">
+      Review submitted attendance and track your correction requests.
+    </p>
+  </div>
+  <span class="role-pill teacher">Teacher</span>
+</div>
+
+<section class="panel">
+  <div class="section-head">
+    <div>
+      <h2>Your assigned classes</h2>
+      <p class="muted">
+        Only records for classes assigned to your account are shown.
+      </p>
+    </div>
+    <span class="count"><%= attendance.length %> records</span>
+  </div>
+
+  <% if (!attendance.length) { %>
+  <div class="empty">
+    No submitted attendance records found for your assigned classes.
+  </div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Class</th>
+          <th>Date</th>
+          <th>Current status</th>
+          <th>Correction request</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% attendance.forEach(a => { %>
+        <tr>
+          <td><strong><%= a.student_name %></strong></td>
+          <td><%= a.class_name %></td>
+          <td>
+            <%= new Date(a.attendance_date).toLocaleDateString('en-IN', { day:
+            '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) %>
+          </td>
+          <td>
+            <span class="status <%= a.status %>"><%= a.status %></span>
+          </td>
+          <td>
+            <% if (a.request_status === 'pending') { %>
+            <span class="status pending">Pending approval</span>
+            <p class="muted">
+              Requested status: <strong><%= a.proposed_status %></strong>
+            </p>
+            <p class="muted">
+              You cannot submit another correction until the principal decides
+              this request.
+            </p>
+            <details>
+              <summary>View request</summary>
+              <p><strong>Reason:</strong> <%= a.request_reason %></p>
+              <p>
+                <strong>Submitted:</strong> <%= new
+                Date(a.requested_at).toLocaleString('en-IN') %>
+              </p>
+            </details>
+
+            <% } else if (a.request_status === 'approved' || a.request_status
+            === 'rejected') { %>
+            <span class="status <%= a.request_status %>"
+              ><%= a.request_status %></span
+            >
+            <p class="muted">Proposed: <%= a.proposed_status %></p>
+            <details>
+              <summary>View request details</summary>
+              <p><strong>Reason:</strong> <%= a.request_reason %></p>
+              <p><strong>Decision:</strong> <%= a.decision_outcome %></p>
+              <% if (a.decision_note) { %>
+              <p><strong>Principal's note:</strong> <%= a.decision_note %></p>
+              <% } %> <% if (a.decided_at) { %>
+              <p>
+                <strong>Decided:</strong> <%= new
+                Date(a.decided_at).toLocaleString('en-IN') %>
+              </p>
+              <% } %>
+            </details>
+
+            <details class="correction">
+              <summary>Request another change</summary>
+              <form
+                method="post"
+                action="/teacher/requests"
+                class="request-form"
+              >
+                <input type="hidden" name="attendance_id" value="<%= a.id %>" />
+                <label
+                  >Proposed status
+                  <select name="proposed_status" required>
+                    <option value="">Choose status</option>
+                    <% ['present','absent','late'].filter(s => s !==
+                    a.status).forEach(s => { %>
+                    <option value="<%= s %>">
+                      <%= s[0].toUpperCase()+s.slice(1) %>
+                    </option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label
+                  >Reason
+                  <textarea
+                    name="reason"
+                    minlength="10"
+                    maxlength="500"
+                    required
+                    placeholder="Explain why this attendance entry needs correction (10–500 characters)."
+                  ></textarea>
+                </label>
+                <button class="btn primary" type="submit">
+                  Submit request
+                </button>
+              </form>
+            </details>
+
+            <% } else { %>
+            <details class="correction">
+              <summary>Request change</summary>
+              <form
+                method="post"
+                action="/teacher/requests"
+                class="request-form"
+              >
+                <input type="hidden" name="attendance_id" value="<%= a.id %>" />
+                <label
+                  >Proposed status
+                  <select name="proposed_status" required>
+                    <option value="">Choose status</option>
+                    <% ['present','absent','late'].filter(s => s !==
+                    a.status).forEach(s => { %>
+                    <option value="<%= s %>">
+                      <%= s[0].toUpperCase()+s.slice(1) %>
+                    </option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label
+                  >Reason
+                  <textarea
+                    name="reason"
+                    minlength="10"
+                    maxlength="500"
+                    required
+                    placeholder="Explain why this attendance entry needs correction (10–500 characters)."
+                  ></textarea>
+                </label>
+                <button class="btn primary" type="submit">
+                  Submit request
+                </button>
+              </form>
+            </details>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<div class="hint">
+  <strong>What happens next?</strong>
+  Your request is sent to the principal of your school. Attendance remains
+  unchanged until the principal approves it.
+</div>
+
+<script>
+  document.querySelectorAll('.request-form').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const button = form.querySelector('button[type="submit"]');
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Submitting...';
+      }
+    });
+  });
+</script>
+
+<%- include('partials-footer') %>

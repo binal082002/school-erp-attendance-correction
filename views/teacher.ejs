@@ -27,6 +27,18 @@
     No submitted attendance records found for your assigned classes.
   </div>
   <% } else { %>
+  <div class="search-bar">
+    <input
+      type="search"
+      id="attendanceSearch"
+      placeholder="Search by student name or class..."
+      aria-label="Search attendance records"
+    />
+    <span id="searchCount" class="muted">
+      Showing <%= attendance.length %> records
+    </span>
+  </div>
+
   <div class="table-wrap">
     <table>
       <thead>
@@ -178,13 +190,34 @@
 </div>
 
 <script>
-  document.querySelectorAll('.request-form').forEach((form) => {
-    form.addEventListener('submit', () => {
+  const searchInput = document.getElementById("attendanceSearch");
+  const searchCount = document.getElementById("searchCount");
+  const attendanceRows = document.querySelectorAll("tbody tr");
+
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    attendanceRows.forEach((row) => {
+      const studentName = row.cells[0].textContent.toLowerCase();
+      const className = row.cells[1].textContent.toLowerCase();
+
+      const matches = studentName.includes(query) || className.includes(query);
+
+      row.style.display = matches ? "" : "none";
+
+      if (matches) visibleCount++;
+    });
+
+    searchCount.textContent = `Showing ${visibleCount} of ${attendanceRows.length} records`;
+  });
+  document.querySelectorAll(".request-form").forEach((form) => {
+    form.addEventListener("submit", () => {
       const button = form.querySelector('button[type="submit"]');
 
       if (button) {
         button.disabled = true;
-        button.textContent = 'Submitting...';
+        button.textContent = "Submitting...";
       }
     });
   });

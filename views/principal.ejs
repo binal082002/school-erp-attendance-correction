@@ -26,9 +26,34 @@
     <p>No pending correction requests for your school.</p>
   </div>
   <% } else { %>
+  <div class="search-bar">
+    <input
+      type="search"
+      id="requestSearch"
+      placeholder="Search by student or teacher name..."
+      aria-label="Search correction requests"
+    />
+
+    <select id="requestStatusFilter" aria-label="Filter by status">
+      <option value="all">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+
+    <span id="requestSearchCount" class="muted">
+      Showing <%= requests.length %> requests
+    </span>
+  </div>
+
   <div class="request-list">
     <% requests.forEach(r=>{ %>
-    <article class="request-card">
+    <article
+      class="request-card"
+      data-student="<%= r.student_name %>"
+      data-teacher="<%= r.teacher_name %>"
+      data-status="pending"
+    >
       <div class="request-top">
         <div>
           <span class="request-id">REQUEST #<%= r.id %></span>
@@ -107,6 +132,25 @@
   <% if (!history.length) { %>
   <p class="muted">No decisions recorded yet.</p>
   <% } else { %>
+  <div class="search-bar">
+    <input
+      type="search"
+      id="historySearch"
+      placeholder="Search by student or principal name..."
+      aria-label="Search decision history"
+    />
+
+    <select id="historyOutcomeFilter" aria-label="Filter by outcome">
+      <option value="all">All outcomes</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+
+    <span id="historySearchCount" class="muted">
+      Showing <%= history.length %> decisions
+    </span>
+  </div>
+
   <div class="table-wrap">
     <table>
       <thead>
@@ -120,7 +164,11 @@
       </thead>
       <tbody>
         <% history.forEach(h=>{ %>
-        <tr>
+        <tr
+          data-student="<%= h.student_name %>"
+          data-principal="<%= h.principal_name %>"
+          data-outcome="<%= h.outcome %>"
+        >
           <td><strong><%= h.student_name %></strong></td>
           <td><%= h.original_status %> → <%= h.proposed_status %></td>
           <td><span class="status <%= h.outcome %>"><%= h.outcome %></span></td>
@@ -134,6 +182,73 @@
   <% } %>
 </section>
 <script>
+  const historySearch = document.getElementById("historySearch");
+  const historyFilter = document.getElementById("historyOutcomeFilter");
+  const historyCount = document.getElementById("historySearchCount");
+
+  if (historySearch && historyFilter && historyCount) {
+    const historyRows = document.querySelectorAll("tbody tr[data-student]");
+
+    function filterHistory() {
+      const query = historySearch.value.trim().toLowerCase();
+      const outcome = historyFilter.value;
+      let visibleCount = 0;
+
+      historyRows.forEach((row) => {
+        const student = row.dataset.student.toLowerCase();
+        const principal = row.dataset.principal.toLowerCase();
+        const rowOutcome = row.dataset.outcome;
+
+        const matchesSearch =
+          student.includes(query) || principal.includes(query);
+
+        const matchesOutcome = outcome === "all" || rowOutcome === outcome;
+
+        const visible = matchesSearch && matchesOutcome;
+
+        row.style.display = visible ? "" : "none";
+
+        if (visible) visibleCount++;
+      });
+
+      historyCount.textContent = `Showing ${visibleCount} of ${historyRows.length} decisions`;
+    }
+
+    historySearch.addEventListener("input", filterHistory);
+    historyFilter.addEventListener("change", filterHistory);
+  }
+  const requestSearch = document.getElementById("requestSearch");
+  const statusFilter = document.getElementById("requestStatusFilter");
+  const requestCount = document.getElementById("requestSearchCount");
+  const requestCards = document.querySelectorAll(".request-card");
+
+  function filterRequests() {
+    const query = requestSearch.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+    let visibleCount = 0;
+
+    requestCards.forEach((card) => {
+      const student = card.dataset.student.toLowerCase();
+      const teacher = card.dataset.teacher.toLowerCase();
+      const status = card.dataset.status;
+
+      const matchesSearch = student.includes(query) || teacher.includes(query);
+
+      const matchesStatus =
+        selectedStatus === "all" || status === selectedStatus;
+
+      const visible = matchesSearch && matchesStatus;
+
+      card.style.display = visible ? "" : "none";
+
+      if (visible) visibleCount++;
+    });
+
+    requestCount.textContent = `Showing ${visibleCount} of ${requestCards.length} requests`;
+  }
+
+  requestSearch.addEventListener("input", filterRequests);
+  statusFilter.addEventListener("change", filterRequests);
   document.querySelectorAll(".decision-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
       const submittedButton = event.submitter;

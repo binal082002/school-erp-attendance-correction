@@ -1,6 +1,7 @@
 
 # Schooldesk — Attendance Correction Workflow
-
+**Demo application(deployed) - https://school-erp-attendance-correction.onrender.com/
+**
 A school-scoped attendance correction workflow. The application supports two fictional schools, teacher-submitted attendance correction requests, principal approval or rejection, school and class-level authorization, and an audit trail.
 
 ## Technology Stack
